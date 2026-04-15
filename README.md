@@ -1,46 +1,63 @@
+<div align="center">
+
 # BandLock WiFi
 
-BandLock WiFi is a lightweight Bash tool that helps Linux users prefer stable 2.4 GHz connections when 5 GHz is unreliable.
+Reliable 2.4 GHz WiFi preference tool for Linux systems using NetworkManager
 
-The script uses NetworkManager (`nmcli`) to scan nearby networks, connect to a selected access point by BSSID, and update the active connection profile to use the 2.4 GHz band (`wifi.band bg`).
+[![Bash](https://img.shields.io/badge/Bash-Script-121011?style=flat-square&logo=gnubash)](https://www.gnu.org/software/bash/)
+[![Linux](https://img.shields.io/badge/Platform-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](https://kernel.org/)
+[![NetworkManager](https://img.shields.io/badge/NetworkManager-nmcli-1f6feb?style=flat-square)](https://networkmanager.dev/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-## Problem Statement
+A practical command-line utility that scans nearby WiFi access points, connects by BSSID, and applies a persistent 2.4 GHz preference to improve stability on hardware that struggles with 5 GHz connections.
 
-This project was developed to address a common Linux networking issue where certain chipsets, such as the  **Realtek RTL8822CE** , exhibit unreliable 5 GHz connectivity.
+[Quick Start](#-quick-start) • [Features](#-key-features) • [Troubleshooting](#-troubleshooting) • [Screenshots](#-screenshots)
 
-Common symptoms include:
+</div>
 
-- Frequent disconnects on 5 GHz
-- Authentication loops or failed reconnects
-- Stable behavior on 2.4 GHz under the same conditions
+---
 
-## Why this exists
+## Overview
 
-Some adapters and environments struggle with 5 GHz reliability (for example: intermittent drops, authentication loops, or poor signal behind walls). In many of those same environments, 2.4 GHz is slower but much more stable.
+BandLock WiFi is designed for Linux users who need connection stability over peak wireless throughput. It provides direct access-point selection and profile-level band preference tuning through NetworkManager.
 
-BandLock WiFi gives you direct control over the band you connect to.
+### Why this was built
 
-## Features
+Some chipsets, including Realtek RTL8822CE in certain Linux environments, can show unstable 5 GHz behavior. Typical symptoms include:
 
-- Interactive terminal UI for scanning and selecting networks
-- Shows SSID, BSSID, signal, channel, band, and security details
-- Connects to a specific AP using BSSID when available
-- Uses saved credentials first and prompts only when needed
-- Applies persistent 2.4 GHz preference on the active profile (`wifi.band bg`)
-- Includes reconnect and fallback logic for common connection issues
+- Frequent disconnects or reconnect loops
+- Authentication failures on 5 GHz
+- Stable operation on 2.4 GHz in the same location
+
+BandLock WiFi helps enforce the more reliable path.
+
+---
+
+## Key Features
+
+- Interactive terminal interface for scanning and connecting
+- Full network visibility: SSID, BSSID, signal, frequency band, channel, security
+- BSSID-based connection flow to target specific access points
+- Saved-profile first strategy with password prompt only when required
+- Persistent profile update to prefer 2.4 GHz with wifi.band bg
+- Fallback connection behavior for common AP selection issues
+
+---
 
 ## Requirements
 
-- Linux with NetworkManager
-- `nmcli` available in `PATH`
-- A WiFi interface managed by NetworkManager
+- Linux system
+- NetworkManager installed and managing your wireless adapter
+- nmcli available in your shell path
 
-Install NetworkManager tools on Ubuntu/Debian:
+Install dependencies on Ubuntu or Debian:
 
 ```bash
 sudo apt update
 sudo apt install -y network-manager
 ```
+
+---
 
 ## Quick Start
 
@@ -49,54 +66,80 @@ chmod +x smart_wifi.sh
 ./smart_wifi.sh
 ```
 
-Then:
+After launch:
 
-1. Select a network number from the list.
-2. Enter a password if prompted.
-3. The script will attempt connection and apply 2.4 GHz preference to the active profile.
+1. Choose a network by number.
+2. Enter the password if prompted.
+3. The script connects and updates the active profile for 2.4 GHz preference.
 
-## How it works
-
-1. Detects the WiFi interface.
-2. Scans and parses nearby networks with `nmcli`.
-3. Lets you choose a specific AP from the list.
-4. Connects using BSSID (or falls back to SSID when needed).
-5. Updates the active NetworkManager profile:
-   - `wifi.band bg` (prefer 2.4 GHz)
-   - `802-11-wireless.cloned-mac-address permanent`
-
-## Tested Environment
-
-- Ubuntu 22.04 and 24.04
-- NetworkManager (`nmcli`)
-- Realtek RTL8822CE and RTL8822BU
-
-## Troubleshooting
-
-- `nmcli not found`
-  - Install NetworkManager tools and retry.
-- No WiFi interface detected
-  - Ensure wireless hardware is enabled and recognized by the kernel.
-- Script connects but still returns to 5 GHz
-  - Verify the active profile was updated:
-
-```bash
-nmcli connection show "<active-connection-name>" | grep 802-11-wireless.band
-```
-
-- Connection fails repeatedly
-  - Rescan in the script (`r`), then choose a different AP/BSSID for the same SSID.
-
-## Limitations
-
-- Depends on NetworkManager behavior and driver support.
-- Results may vary across chipsets and distro versions.
-- Enterprise-managed WiFi setups may override local profile settings.
+---
 
 ## Screenshots
 
 ![BandLock WiFi Screenshot](screenshots/Screenshot.png)
 
+---
+
+## How It Works
+
+1. Detects the active WiFi interface.
+2. Performs a scan and parses network entries from nmcli.
+3. Displays access points with signal and band metadata.
+4. Connects by selected BSSID, with SSID fallback when needed.
+5. Updates the active profile settings:
+   - wifi.band bg
+   - 802-11-wireless.cloned-mac-address permanent
+
+---
+
+## Tested Environment
+
+- Ubuntu 22.04 and 24.04
+- NetworkManager with nmcli
+- Realtek RTL8822CE and RTL8822BU
+
+---
+
+## Troubleshooting
+
+### nmcli not found
+
+Install NetworkManager tools and retry.
+
+### No WiFi interface detected
+
+Confirm your adapter is enabled and recognized by the kernel.
+
+### Connection still returns to 5 GHz
+
+Verify the active profile has the band preference set:
+
+```bash
+nmcli connection show "<active-connection-name>" | grep 802-11-wireless.band
+```
+
+### Repeated connection failure
+
+Use rescan in the app (r), then select a different BSSID for the same SSID.
+
+---
+
+## Limitations
+
+- Behavior depends on driver and chipset support.
+- Results can vary across Linux distributions and NetworkManager versions.
+- Managed enterprise networks may enforce policies that override local settings.
+
+---
+
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+Licensed under the MIT License. See [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+Made by Adnan Safdari
+
+</div>
