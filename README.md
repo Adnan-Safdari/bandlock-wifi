@@ -11,7 +11,7 @@ Reliable 2.4 GHz WiFi preference tool for Linux systems using NetworkManager
 
 A practical command-line utility that scans nearby WiFi access points, connects by BSSID, and applies a persistent 2.4 GHz preference to improve stability on hardware that struggles with 5 GHz connections.
 
-[Quick Start](#-quick-start) • [Features](#-key-features) • [Troubleshooting](#-troubleshooting) • [Screenshots](#-screenshots)
+[Quick Start](#quick-start) • [Features](#key-features) • [Troubleshooting](#troubleshooting) • [Screenshots](#screenshots)
 
 </div>
 
